@@ -1,161 +1,86 @@
-# 🧠 Production-Ready Retrieval-Augmented Generation (RAG) System
+# RAG Document Assistant
 
-A Production-Ready Retrieval-Augmented Generation (RAG) application that allows users to upload any PDF document and ask natural language questions about its contents.
+A PDF question-answering application built with Retrieval-Augmented Generation (RAG). Users upload a PDF through a Streamlit interface, the document is split and indexed locally, relevant passages are retrieved and reranked, and the answer is generated with Google Gemini.
 
-The system retrieves the most relevant document chunks using semantic search, improves retrieval quality through reranking, and generates context-aware answers using a local Large Language Model (LLM).
+## Features
 
----
+- Upload PDF documents from a Streamlit chat interface
+- Recursive text chunking with 500-character chunks and 100-character overlap
+- Local Hugging Face embeddings using `BAAI/bge-small-en`
+- FAISS in-memory vector search
+- Cross-encoder reranking using `BAAI/bge-reranker-base`
+- Context-grounded answers in normal or MCQ response mode
+- Retrieved source passages displayed in the UI
+- FastAPI upload and query endpoints
+- Optional RAGAS-based evaluation utilities
 
-# 🚀 Features
+## Technology Stack
 
-* 📄 Upload any PDF document
-* 💬 Chat with uploaded documents
-* 🔍 Semantic search using embeddings
-* 🎯 Cross-Encoder reranking for improved retrieval accuracy
-* 🤖 Local LLM inference using Ollama
-* 🌐 FastAPI backend
-* 🎨 Streamlit chat interface
-* 📚 Source chunk display
-* 📝 Multiple response modes
+- **Frontend:** Streamlit
+- **API:** FastAPI
+- **RAG Framework:** LangChain
+- **PDF Processing:** PyPDFLoader
+- **Embeddings:** Hugging Face `BAAI/bge-small-en`
+- **Vector Store:** FAISS
+- **Reranker:** Sentence Transformers `BAAI/bge-reranker-base`
+- **Answer Generation:** Google Gemini 2.5 Flash
+- **Evaluation:** RAGAS and Hugging Face datasets
 
-  * Normal
-  * MCQ
-* ⚡ Automatic document processing after upload
+## Project Structure
 
----
-
-# 🏗️ System Architecture
-
-```
-                  +----------------+
-                  |  Streamlit UI  |
-                  +-------+--------+
-                          |
-                          |
-                    HTTP Requests
-                          |
-                          v
-                  +----------------+
-                  |   FastAPI API  |
-                  +-------+--------+
-                          |
-          +---------------+----------------+
-          |                                |
-          |                                |
-          v                                v
-Document Processing                 Question Answering
-
-PDF Loader                     Retriever
-      ↓                              ↓
-Chunking                     Top-K Retrieval
-      ↓                              ↓
-Embeddings                  Cross Encoder Reranker
-      ↓                              ↓
-FAISS Vector Store          Context Creation
-                                      ↓
-                                Ollama LLM
-                                      ↓
-                                 Final Answer
-```
-
----
-
-# 📁 Project Structure
-
-```
-rag-project/
-
-│
-├── app.py                     # Streamlit UI
-│
-├── src/
-│   ├── main.py                # FastAPI Backend
-│   ├── rag_pipeline.py
-│   ├── loader.py
-│   ├── chunking.py
-│   ├── embeddings.py
-│   ├── retriever.py
-│   ├── reranker.py
-│   ├── generator.py
-│   └── vectorstore.py
-│
-├── data/
-│
+```text
+RAG-Document-Assistant--Huggingface/
+├── app.py                  # Streamlit frontend
+├── rag_basic.py            # Standalone basic RAG example
+├── eval_data.py            # Evaluation data helpers
+├── evaluation.py           # RAGAS evaluation helper
 ├── requirements.txt
-│
-└── README.md
+├── src/
+│   ├── main.py             # FastAPI application
+│   ├── rag_pipeline.py     # Document processing and RAG flow
+│   ├── loader.py           # PDF loading
+│   ├── chunking.py         # Text splitting and filtering
+│   ├── embeddings.py       # Hugging Face embeddings
+│   ├── vectorstore.py      # FAISS vector store
+│   ├── retriever.py        # Similarity retriever
+│   ├── reranker.py         # Cross-encoder reranking
+│   └── generator.py        # Gemini answer generation
+└── data/                   # Temporary uploaded PDFs
 ```
 
----
+## Prerequisites
 
-# 🛠️ Tech Stack
+- Python 3.10 or newer
+- A Google Gemini API key
+- Internet access for downloading Hugging Face models and calling Gemini
 
-## Backend
-
-* FastAPI
-* LangChain
-
-## Frontend
-
-* Streamlit
-
-## Vector Database
-
-* FAISS
-
-## Embeddings
-
-* BAAI/bge-small-en (via Hugging Face)
-
-## Reranker
-
-* BAAI/bge-reranker-base (via sentence-transformers)
-
-## LLM
-
-* Google Gemini 2.5 Flash
-
----
-
-# ⚙️ Installation
-
-Clone the repository
+## Installation
 
 ```bash
-git clone https://github.com/<your-username>/<repository-name>.git
-
-cd <repository-name>
-```
-
-Create virtual environment
-
-```bash
+git clone https://github.com/puruasthana20/RAG-Document-Assistant--Huggingface.git
+cd RAG-Document-Assistant--Huggingface
 python -m venv .venv
 ```
 
-Activate virtual environment
+Activate the environment:
 
-### Windows
+**Windows**
 
 ```bash
 .venv\Scripts\activate
 ```
 
-### Linux / macOS
+**Linux/macOS**
 
 ```bash
 source .venv/bin/activate
 ```
 
-Install dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
-
----
-
-# 🔑 Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -163,146 +88,89 @@ Create a `.env` file in the project root:
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
----
+## Running the Application
 
-# ▶️ Running the Project
-
-## Step 1 — Start FastAPI Backend
-
-Open a terminal
-
-Activate the virtual environment
-
-```bash
-.venv\Scripts\activate
-```
-
-Run
+Start the FastAPI backend:
 
 ```bash
 uvicorn src.main:app --reload
 ```
 
-Backend will start at
+Backend documentation will be available at:
 
-```
-http://127.0.0.1:8000
-```
+- API: `http://127.0.0.1:8000`
+- Swagger UI: `http://127.0.0.1:8000/docs`
 
-Swagger API Documentation
-
-```
-http://127.0.0.1:8000/docs
-```
-
----
-
-## Step 2 — Start Streamlit
-
-Open another terminal
-
-Activate virtual environment
-
-```bash
-.venv\Scripts\activate
-```
-
-Run
+In a second terminal, start Streamlit:
 
 ```bash
 streamlit run app.py
 ```
 
-Streamlit UI
+Open `http://localhost:8501`, upload a PDF, choose `normal` or `mcq`, and ask a question.
 
-```
-http://localhost:8501
-```
+## API Endpoints
 
----
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/` | Health/status message |
+| `POST` | `/upload` | Upload and process a PDF |
+| `POST` | `/query` | Query the currently processed document |
 
-# 💡 Usage
+Example query request:
 
-1. Open the Streamlit application.
-2. Upload a PDF document.
-3. Wait until processing completes.
-4. Ask questions related to the uploaded document.
-5. View the generated answer along with retrieved source chunks.
-
----
-
-# 📊 Retrieval Pipeline
-
-```
-User Question
-
-↓
-
-Embedding Search (Hugging Face BAAI/bge-small-en)
-
-↓
-
-Top-K Retrieval
-
-↓
-
-Cross Encoder Reranking (BAAI/bge-reranker-base)
-
-↓
-
-Context Generation
-
-↓
-
-Google Gemini 2.5 Flash LLM
-
-↓
-
-Answer
+```json
+{
+  "question": "What is the main topic of this document?",
+  "mode": "normal"
+}
 ```
 
----
+## RAG Pipeline
 
-# 🔥 Key Features
+```text
+PDF Upload
+    ↓
+PyPDF document loading
+    ↓
+Chunking and filtering
+    ↓
+Hugging Face embeddings
+    ↓
+FAISS similarity search
+    ↓
+Cross-encoder reranking
+    ↓
+Top 3 context passages
+    ↓
+Gemini 2.5 Flash
+    ↓
+Answer and source passages
+```
 
-* Dynamic PDF Upload
-* FastAPI REST Backend
-* Streamlit Chat Interface
-* Cross-Encoder Reranking (sentence-transformers)
-* Hugging Face Embeddings (BAAI/bge-small-en)
-* Improved Chunk Filtering
-* Source Display
-* Multiple Response Modes
-* Google Gemini Integration
+## Evaluation
 
----
+The repository includes `evaluation.py`, which accepts questions, answers, retrieved contexts, and ground-truth answers and returns RAGAS evaluation results.
 
-# ⚠️ Known Limitations
+## Limitations
 
-* One document can be queried at a time.
-* Uploaded documents are not persisted after restarting the backend.
-* Large models may require more system RAM.
+- One PDF is kept in memory at a time
+- Uploaded files and the FAISS index are not persistent after the backend restarts
+- Answers require a valid Gemini API key
+- Hugging Face embedding and reranker models require an initial download
+- The backend and Streamlit UI currently use fixed local URLs
 
----
+## Latest Commit
 
-# 🚀 Future Improvements
+The repository state described here corresponds to the latest commit:
 
-* Multi-document querying
-* Persistent vector database
-* Conversational memory
-* Hybrid Search (BM25 + Dense Retrieval)
-* Query rewriting
-* RAGAS evaluation
-* Cloud deployment
-* Authentication
-* Streaming responses
+- **Commit:** [`695ed2ba49747868b241f725bc35948ed65efaf3`](https://github.com/puruasthana20/RAG-Document-Assistant--Huggingface/commit/695ed2ba49747868b241f725bc35948ed65efaf3)
+- **Message:** `Restore Hugging Face working pipeline with sentence-transformers and local embeddings`
+- **Date:** 2026-07-04
+- **Branch:** `huggingface-pipeline`
 
----
-
-# 👨‍💻 Author
+## Author
 
 **Puru Asthana**
 
-AI / ML Enthusiast
-
-Focused on Machine Learning, NLP, LLMs and Retrieval-Augmented Generation systems.
+AI/ML enthusiast focused on machine learning, NLP, large language models, and retrieval-augmented generation.
